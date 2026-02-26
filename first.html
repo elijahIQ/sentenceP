@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentence Patterns Quiz | IQ Tech</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body{
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background: linear-gradient(135deg,#141e30,#243b55);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  padding:20px;
+}
+
+/* MAIN CONTAINER */
+.quiz-wrapper{
+  width:100%;
+  max-width:900px;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  border-radius:25px;
+  box-shadow:0 25px 60px rgba(0,0,0,0.35);
+  padding:40px;
+  transition:0.3s ease;
+}
+
+/* HEADER */
+.quiz-header{
+  text-align:center;
+  margin-bottom:30px;
+}
+
+.quiz-header h1{
+  font-size:28px;
+  color:#1e3c72;
+  margin-bottom:5px;
+}
+
+.quiz-header p{
+  color:#555;
+  font-size:14px;
+}
+
+/* SETUP */
+.setup{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.setup input{
+  padding:14px;
+  border-radius:12px;
+  border:1px solid #ddd;
+  font-size:15px;
+  transition:0.3s;
+}
+
+.setup input:focus{
+  outline:none;
+  border-color:#1e3c72;
+  box-shadow:0 0 10px rgba(30,60,114,0.3);
+}
+
+/* BUTTONS */
+button{
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:600;
+  font-size:14px;
+  transition:0.3s ease;
+}
+
+.start-btn{
+  width:100%;
+  background:#1e3c72;
+  color:white;
+  margin-bottom:15px;
+}
+
+.start-btn:hover{
+  background:#2a5298;
+  transform:translateY(-2px);
+}
+
+.nav-buttons{
+  display:flex;
+  justify-content:space-between;
+  margin-top:20px;
+  gap:10px;
+}
+
+.nav-buttons button{
+  background:#2a5298;
+  color:white;
+  flex:1;
+}
+
+.nav-buttons button:hover{
+  background:#1e3c72;
+}
+
+#submitAll{
+  display:none;
+  width:100%;
+  margin-top:20px;
+  background:#28a745;
+  color:white;
+}
+
+#submitAll:hover{
+  background:#1f7d36;
+}
+
+/* TIMER */
+.timer{
+  text-align:center;
+  font-weight:bold;
+  font-size:18px;
+  margin:20px 0;
+  color:#c0392b;
+}
+
+/* QUESTION CARD */
+.question-box{
+  background:#f8f9fb;
+  padding:18px;
+  border-radius:18px;
+  margin-bottom:15px;
+  border:1px solid #eee;
+  box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+
+.question-box p{
+  margin-bottom:8px;
+  font-weight:500;
+}
+
+input[type="text"]{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+
+.feedback{
+  margin-top:6px;
+  font-weight:bold;
+}
+
+.correct{color:#28a745;}
+.wrong{color:#c0392b;}
+
+#scoreBox{
+  margin-top:20px;
+  padding:15px;
+  border-radius:15px;
+  background:#eafaf1;
+  border-left:6px solid #28a745;
+  font-weight:bold;
+  text-align:center;
+  font-size:18px;
+}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .setup{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-wrapper">
+
+  <div class="quiz-header">
+    <h1>IQ Tech – Sentence Patterns Quiz</h1>
+    <p>Test your knowledge of English sentence structures</p>
+  </div>
+
+  <div class="setup">
+    <input type="number" id="range" placeholder="Number of Questions">
+    <input type="number" id="timeLimit" placeholder="Time (minutes)">
+  </div>
+
+  <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+
+  <div class="timer" id="timer"></div>
+  <div id="quizArea"></div>
+
+  <div class="nav-buttons">
+    <button id="prevBtn" onclick="prevPage()" style="display:none;">Previous</button>
+    <button id="nextBtn" onclick="nextPage()" style="display:none;">Next</button>
+  </div>
+
+  <button id="submitAll" onclick="submitQuiz()">Submit Quiz</button>
+  <div id="scoreBox"></div>
+
+</div>
+
+<script>
+// QUESTIONS
+const questionsOriginal = [
+  {q:"Dancing can be exciting.", answers:["SVC"]},
+  {q:"Mostly, in the morning, the pregnant woman looks tired.", answers:["AASVC"]},
+  {q:"They famously call John Chairman everywhere.", answers:["SVOCA"]},
+  {q:"The student picked a laptop at the mall for free.", answers:["SVOAA"]},
+  {q:"Intruders should leave.", answers:["SV"]},
+  {q:"Occasionally, my dog gets restless.", answers:["ASVC"]},
+  {q:"After the deliberations, the board made Mr. Ofori spokesperson.", answers:["ASVOC"]},
+  {q:"Mr. Ansah wished his wife a happy Valentine.", answers:["SVOO"]},
+  {q:"Many tourists visit Ghana during the dry season.", answers:["SVOA"]},
+  {q:"Usually, the workers get a token.", answers:["ASVO"]},
+  {q:"My father sent me money for my books.", answers:["SVOOA"]},
+  {q:"The shopkeeper yelled loudly in the shop.", answers:["SVAA"]},
+  {q:"Dancing can be exciting.", answers:["SVC"]},
+  {q:"Mostly, in the morning, the pregnant woman looks tired.", answers:["AASVC"]},
+  {q:"They famously call John Chairman everywhere.", answers:["SVOCA"]},
+  {q:"The student picked a laptop at the mall for free.", answers:["SVOAA"]},
+  {q:"Intruders should leave.", answers:["SV"]},
+  {q:"Occasionally, my dog gets restless.", answers:["ASVC"]},
+  {q:"After the deliberations, the board made Mr. Ofori spokesperson.", answers:["ASVOC"]},
+  {q:"Mr. Ansah wished his wife a happy Valentine.", answers:["SVOO"]},
+  {q:"Many tourists visit Ghana during the dry season.", answers:["SVOA"]},
+  {q:"Usually, the workers get a token.", answers:["ASVO"]},
+  {q:"My father sent me money for my books.", answers:["SVOOA"]},
+  {q:"The shopkeeper yelled loudly in the shop.", answers:["SVAA"]},
+  {q:"The students selected Mary class prefect.", answers:["SVOC"]},
+  {q:"The cake is delicious.", answers:["SVC"]},
+  {q:"Yesterday, a ship appeared on the horizon.", answers:["ASVA"]},
+  {q:"The young couple built a beautiful house.", answers:["SVO"]},
+  {q:"The guests arrived earlier.", answers:["SVA"]},
+  {q:"The footballers usually train in the morning.", answers:["SAVA"]},
+  {q:"The supervisor ordered the workers to stop.", answers:["SVOC"]},
+  {q:"In September, my father and my brothers will travel.", answers:["ASV"]},
+  {q:"Both men and women shared their past relationships", answers:["SVO"]},
+  {q:"Sitting alone in the room is sometimes boring", answers:["SVC"]},
+  {q:"The lady beat the boy mercilessly", answers:["SVOA"]},
+  {q:"Last week the students selected John the SRC president", answers:["ASVOC"]},
+  {q:"The manager of the company gives the workers money always", answers:["SVOOA"]},
+  {q:"The banks could have been robbed", answers:["SV"]},
+  {q:"Suddenly, he heard a terrible noise outside of his house", answers:["ASVOA"]},
+  {q:"A perfect relationship/surprisingly turned/antagonistic", answers:["SAVC"]},
+  {q:"Pass/your papers forward", answers:["VOA"]},
+  {q:"Most of the students/found the quiz easy", answers:["SVOC"]},
+  {q:"Indeed, nothing can make him happy", answers:["ASVOC"]},
+  {q:"The lecture/sounds/interesting", answers:["SVC"]},
+  {q:"People sometimes help one another in hard times", answers:["SAVOA"]},
+  {q:"The locusts flew quickly towards the maize farm", answers:["SVAA"]},
+  {q:"Who appointed him secretary?", answers:["VOO"]},
+  {q:"He arrived home late", answers:["SVA"]},
+  {q:"Sometimes, the weather becomes cold", answers:["ASVC"]},
+  {q:"The sun normally sets in the west", answers:["SAVA"]},
+  {q:"At the auditorium, the award made the student cry sorrowfully", answers:["ASVOCA"]},
+  {q:"Men and women gossip sometimes", answers:["SVA"]},
+  {q:"Last year, the man sent his wife a Christmas card", answers:["ASVOO"]},
+  {q:"The couple named their son Peter", answers:["SVOC"]},
+  {q:"The boxer always looked tired", answers:["SAVC"]},
+  {q:"The ship appeared in the horizon", answers:["SVA"]},
+  {q:"Honesty pays", answers:["SV"]},
+  {q:"Swimming has been my hobby", answers:["SVC"]},
+  {q:"The team won a prize last week", answers:["SVOA"]},
+  {q:"This morning, at lectures, the young man looked very sad", answers:["AASVC"]},
+  {q:"The athlete started down the hill", answers:["SVA"]},
+  {q:"The lecturer asked the student to go", answers:["SVOC"]} ,
+  {q: "My pair of trousers (were/was) torn into shreds by the dog.", answers: ["was"] },
+  {q: "Nature has equipped vultures with a digestive system that (contains/contain) special acids.", answers: ["contains"] },
+  {q: "Currently, countries on the African continent (is/are) going through leadership challenges.", answers: ["are"] },
+  {q: "A number of the workers who embarked on the strike (is/are) disappointed by the outcome.", answers: ["are"] },
+  {q: "An industrial action by cocoa carriers (threaten/threatens) to derail plans by Ghana to maximize revenue from cocoa exports.", answers: ["threatens"] },
+  {q:"Birds fly", answers:["SV"]},
+  {q:"The baby cried loudly", answers:["SVA"]},
+  {q:"My father is a teacher", answers:["SVC"]},
+  {q:"The students completed the assignment", answers:["SVO"]},
+  {q:"She baked a cake yesterday", answers:["SVOA"]},
+  {q:"The sky looks blue", answers:["SVC"]},
+  {q:"They elected him president", answers:["SVOC"]},
+  {q:"The dog barked at the stranger", answers:["SVA"]},
+  {q:"We enjoyed the party מאוד", answers:["SVO"]},
+  {q:"The teacher gave us homework", answers:["SVOO"]},
+  {q:"The flowers smell sweet", answers:["SVC"]},
+  {q:"The boy kicked the ball into the net", answers:["SVOA"]},
+  {q:"She became a doctor", answers:["SVC"]},
+  {q:"The manager appointed her secretary", answers:["SVOC"]},
+  {q:"The children laughed happily", answers:["SVA"]},
+  {q:"The sun rises in the east", answers:["SVA"]},
+  {q:"The principal awarded the winner a medal", answers:["SVOO"]},
+  {q:"Time flies", answers:["SV"]},
+  {q:"The audience found the movie interesting", answers:["SVOC"]},
+  {q:"She placed the keys on the table", answers:["SVOA"]},
+  {q:"The soup tastes delicious", answers:["SVC"]},
+  {q:"He told me the truth", answers:["SVOO"]},
+  {q:"The car stopped suddenly", answers:["SVA"]},
+  {q:"The students are intelligent", answers:["SVC"]},
+  {q:"The cat chased the mouse", answers:["SVO"]},
+  {q:"Yesterday, we visited the museum", answers:["ASVO"]},
+  {q:"The coach made the players practice", answers:["SVOC"]},
+  {q:"The old man walks slowly", answers:["SVA"]},
+  {q:"She sent her friend a message", answers:["SVOO"]},
+  {q:"During the meeting, the director spoke confidently", answers:["ASVA"]},
+  {q:"Water boils", answers:["SV"]},
+  {q:"The teacher smiled warmly", answers:["SVA"]},
+  {q:"Her brother is an engineer", answers:["SVC"]},
+  {q:"The police caught the thief", answers:["SVO"]},
+  {q:"She wrote a letter yesterday", answers:["SVOA"]},
+  {q:"The milk turned sour", answers:["SVC"]},
+  {q:"They named the baby John", answers:["SVOC"]},
+  {q:"The children played in the garden", answers:["SVA"]},
+  {q:"We watched the match", answers:["SVO"]},
+  {q:"The waiter brought us water", answers:["SVOO"]},
+  {q:"The cake tastes good", answers:["SVC"]},
+  {q:"The farmer planted maize in the field", answers:["SVOA"]},
+  {q:"She grew tired", answers:["SVC"]},
+  {q:"The board elected her chairperson", answers:["SVOC"]},
+  {q:"The baby slept peacefully", answers:["SVA"]},
+  {q:"The train arrived late", answers:["SVA"]},
+  {q:"The company offered him a job", answers:["SVOO"]},
+  {q:"Stars shine", answers:["SV"]},
+  {q:"The class considered the test difficult", answers:["SVOC"]},
+  {q:"She dropped the glass on the floor", answers:["SVOA"]},
+  {q:"The weather became cold", answers:["SVC"]},
+  {q:"He promised me help", answers:["SVOO"]},
+  {q:"The bell rang loudly", answers:["SVA"]},
+  {q:"The players are ready", answers:["SVC"]},
+  {q:"The hunter shot the bird", answers:["SVO"]},
+  {q:"Last night, they held a meeting", answers:["ASVO"]},
+  {q:"The teacher made the students read", answers:["SVOC"]},
+  {q:"The old woman sat quietly", answers:["SVA"]},
+  {q:"She gave her sister a gift", answers:["SVOO"]},
+  {q:"In the afternoon, the boys played football", answers:["ASVA"]},
+  {q:"The committee declared the proposal invalid", answers:["SVOC"]},
+  {q:"After the long debate, the members reached a decision", answers:["ASVO"]},
+  {q:"The news made everyone anxious", answers:["SVOC"]},
+  {q:"The professor gave the students an unexpected test", answers:["SVOO"]},
+  {q:"During the storm, the lights went out suddenly", answers:["ASVA"]},
+  {q:"Her explanation seemed quite reasonable", answers:["SVC"]},
+  {q:"The board has appointed Mr. Mensah director", answers:["SVOC"]},
+  {q:"The child placed the toy carefully on the shelf", answers:["SVOA"]},
+  {q:"At dawn, the soldiers marched into the valley", answers:["ASVA"]},
+  {q:"The jury found the accused guilty", answers:["SVOC"]},
+  {q:"The manager sent the clients the revised contract", answers:["SVOO"]},
+  {q:"The river flows through the village", answers:["SVA"]},
+  {q:"His sudden arrival surprised the guests", answers:["SVO"]},
+  {q:"The teacher considered the answer incorrect", answers:["SVOC"]},
+  {q:"With great determination, she completed the project on time", answers:["ASVOA"]},
+  {q:"The chairman promised the workers better conditions", answers:["SVOO"]},
+  {q:"The evidence proved him wrong", answers:["SVOC"]},
+  {q:"In the evening, the choir sang beautifully", answers:["ASVA"]},
+  {q:"The company awarded the team a bonus", answers:["SVOO"]},
+  {q:"Their response was entirely unexpected", answers:["SVC"]},
+  {q:"The coach kept the players motivated", answers:["SVOC"]},
+  {q:"After the ceremony, the guests enjoyed the meal", answers:["ASVO"]},
+  {q:"The sudden noise frightened the baby", answers:["SVO"]},
+  {q:"The principal made the rule clear", answers:["SVOC"]},
+  {q:"Throughout the year, the organization supports the needy", answers:["ASVO"]},
+  {q:"The judge granted the suspect bail", answers:["SVOO"]},
+  {q:"Beyond the hills, the sun was shining brightly", answers:["ASVA"]},
+  {q:"The experience left her speechless", answers:["SVOC"]},
+  {q:"The scientist explained the theory to the audience", answers:["SVOA"]},
+  {q:"With careful planning, they achieved remarkable success", answers:["ASVO"]}
+];
+
+let questions = [];
+let userAnswers = [];
+let results = []; // stores correct/incorrect
+let currentPage = 0;
+let totalQuestions = 0;
+let timerInterval;
+let quizSubmitted = false;
+const pageSize = 5;
+
+// SHUFFLE
+function shuffle(arr){
+  return arr.sort(()=>Math.random()-0.5);
+}
+
+// START QUIZ
+function startQuiz(){
+  const count = parseInt(document.getElementById("range").value);
+  const minutes = parseInt(document.getElementById("timeLimit").value);
+
+  if(!count || !minutes || count > questionsOriginal.length){
+    alert("Enter valid number of questions and time.");
+    return;
+  }
+
+  clearInterval(timerInterval);
+  document.getElementById("scoreBox").innerHTML="";
+  document.getElementById("timer").innerText="";
+  document.getElementById("submitAll").style.display="none";
+
+  questions = shuffle([...questionsOriginal]).slice(0,count);
+  totalQuestions = questions.length;
+  userAnswers = Array(totalQuestions).fill("");
+  results = Array(totalQuestions).fill(null);
+  quizSubmitted = false;
+  currentPage = 0;
+
+  loadPage();
+  startTimer(minutes*60);
+}
+
+// TIMER
+function startTimer(seconds){
+  timerInterval = setInterval(()=>{
+    let m=Math.floor(seconds/60);
+    let s=seconds%60;
+
+    document.getElementById("timer").innerText=
+      `Time Left: ${m}:${s.toString().padStart(2,'0')}`;
+
+    if(seconds <= 0){
+      clearInterval(timerInterval);
+      submitQuiz();
+    }
+    seconds--;
+  },1000);
+}
+
+// LOAD PAGE
+function loadPage(){
+  const area = document.getElementById("quizArea");
+  area.innerHTML="";
+
+  const start=currentPage*pageSize;
+  const end=Math.min(start+pageSize,totalQuestions);
+
+  for(let i=start;i<end;i++){
+
+    let disabled = quizSubmitted ? "disabled" : "";
+
+    area.innerHTML+=`
+      <div class="question-box">
+        <p><b>Q${i+1}.</b> ${questions[i].q}</p>
+        <input type="text"
+          value="${userAnswers[i]}"
+          ${disabled}
+          oninput="saveAnswer(${i}, this.value)">
+        <div class="feedback ${results[i]===true?'correct':results[i]===false?'wrong':''}" id="fb${i}">
+          ${results[i]===true ? "Correct!" :
+            results[i]===false ? "Wrong! Correct: "+questions[i].answers.join(" / ") : ""}
+        </div>
+      </div>`;
+  }
+
+  document.getElementById("prevBtn").style.display =
+    currentPage===0 ? "none":"inline-block";
+
+  document.getElementById("nextBtn").style.display =
+    end===totalQuestions ? "none":"inline-block";
+}
+
+// SAVE ANSWER
+function saveAnswer(index,value){
+  userAnswers[index] = value.trim();
+  checkIfAllAnswered();
+}
+
+// CHECK IF ALL ANSWERED
+function checkIfAllAnswered(){
+  const allAnswered = userAnswers.every(ans => ans !== "");
+  if(!quizSubmitted){
+    document.getElementById("submitAll").style.display =
+      allAnswered ? "block" : "none";
+  }
+}
+
+// NAVIGATION
+function prevPage(){
+  if(currentPage>0){
+    currentPage--;
+    loadPage();
+  }
+}
+
+function nextPage(){
+  if((currentPage+1)*pageSize<totalQuestions){
+    currentPage++;
+    loadPage();
+  }
+}
+
+// NORMALIZE
+function normalize(text){
+  return text.toUpperCase().replace(/\s+/g,"");
+}
+
+// SUBMIT QUIZ
+function submitQuiz(){
+
+  if(quizSubmitted) return;
+
+  clearInterval(timerInterval);
+  quizSubmitted = true;
+
+  let score=0;
+
+  for(let i=0;i<totalQuestions;i++){
+    const correct=questions[i].answers
+      .some(ans=>normalize(ans)===normalize(userAnswers[i]));
+
+    results[i] = correct;
+
+    if(correct) score++;
+  }
+
+  document.getElementById("submitAll").style.display="none";
+  document.getElementById("scoreBox").innerHTML=
+    `Your Score: ${score} / ${totalQuestions}`;
+
+  loadPage(); // reload page to show feedback properly
+}
+</script>
+
+</body>
+</html>
